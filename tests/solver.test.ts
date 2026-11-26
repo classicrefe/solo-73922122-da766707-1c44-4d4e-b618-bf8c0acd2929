@@ -111,6 +111,8 @@ describe('放映方向约束', () => {
       reelHead: '1-L',
       reelTail: '2-L',
       joins: [],
+      reels: [],
+      loaded: [],
     };
     // 1-R(X) → 2-R(X)：段2 需 R 朝卷首 = 翻转，违反仅正向
     expect(solve(s).solvable).toBe(false);
@@ -132,6 +134,8 @@ describe('放映方向约束', () => {
       reelHead: '1-L',
       reelTail: '2-L',
       joins: [],
+      reels: [],
+      loaded: [],
     };
     const res = solve(s);
     expect(res.solvable).toBe(true);
@@ -184,7 +188,9 @@ describe('结构非法的核定', () => {
       ],
       reelHead: '1-L',
       reelTail: '3-R',
-      joins: [{ a: '1-L', b: '2-L' }],
+      joins: [{ a: '1-L', b: '2-L', breakable: false }],
+      reels: [],
+      loaded: [],
     };
     expect(solve(state).solvable).toBe(false);
   });
@@ -202,11 +208,13 @@ describe('结构非法的核定', () => {
       reelHead: '1-L',
       reelTail: '5-R',
       joins: [
-        { a: '1-R', b: '2-L' },
-        { a: '2-R', b: '3-L' },
-        { a: '3-R', b: '4-L' },
-        { a: '4-R', b: '2-L' }, // 回到已访问的段2，成环
+        { a: '1-R', b: '2-L', breakable: false },
+        { a: '2-R', b: '3-L', breakable: false },
+        { a: '3-R', b: '4-L', breakable: false },
+        { a: '4-R', b: '2-L', breakable: false }, // 回到已访问的段2，成环
       ],
+      reels: [],
+      loaded: [],
     };
     const walk = walkApprovedPrefix(state);
     expect(walk.error).toMatch(/环/);
@@ -233,6 +241,8 @@ describe('回溯规模', () => {
       reelHead: endId(1, 'L'),
       reelTail: endId(12, 'R'),
       joins: [],
+      reels: [],
+      loaded: [],
     };
     const t0 = Date.now();
     const res = solve(state);

@@ -5,7 +5,7 @@ import {
   firstBreakCandidates,
   walkApprovedPrefix,
 } from '../core/solver';
-import { approveJoin, removeJoin, resetJoins } from '../core/actions';
+import { approveJoin, removeJoin, resetJoins, toggleJoinBreakable } from '../core/actions';
 import { commonMarks } from '../core/marks';
 import type { AppCtx } from './types';
 
@@ -191,11 +191,19 @@ function renderApproved(state: FilmState, ctx: AppCtx): HTMLElement {
     const info = document.createElement('span');
     info.innerHTML = `${j.a} <span class="arr" style="color:var(--green)">↔</span> ${j.b}
       <span class="via" style="color:var(--muted)">（${via.join('、') || '无共同记号'}）</span>`;
+    const brk = document.createElement('label');
+    brk.className = 'breakable-toggle';
+    brk.title = '分盘入库时允许在此接缝处拆开';
+    const chk = document.createElement('input');
+    chk.type = 'checkbox';
+    chk.checked = j.breakable;
+    chk.onchange = () => ctx.update(toggleJoinBreakable(state, i));
+    brk.append(chk, document.createTextNode('可拆开'));
     const btn = document.createElement('button');
     btn.className = 'tiny danger';
     btn.textContent = '撤销';
     btn.onclick = () => ctx.update(removeJoin(state, i));
-    row.append(info, btn);
+    row.append(info, brk, btn);
     wrap.appendChild(row);
   });
 

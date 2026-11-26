@@ -5,6 +5,7 @@ import { approveJoin } from './core/actions';
 import { renderEditor } from './ui/editor';
 import { renderBoard, type BoardView } from './ui/board';
 import { renderGuidance } from './ui/guidance';
+import { renderArchive } from './ui/archive';
 import type { AppCtx } from './ui/types';
 
 class App {
@@ -13,6 +14,7 @@ class App {
   private editorRoot!: HTMLElement;
   private boardRoot!: HTMLElement;
   private guidanceRoot!: HTMLElement;
+  private archiveRoot!: HTMLElement;
   private toastRoot!: HTMLElement;
   private persistTimer: number | null = null;
 
@@ -25,21 +27,23 @@ class App {
     app.innerHTML = `
       <header class="app-header">
         <h1>胶片修复接片台</h1>
-        <span class="sub">录入 2～12 段旧胶片 → 指定卷首/卷尾与放映方向 → 点选两端核定接缝 → 按指引逐口接成整卷</span>
+        <span class="sub">录入 2～12 段旧胶片 → 指定卷首/卷尾与放映方向 → 点选两端核定接缝 → 按指引逐口接成整卷 → 标可拆接缝、录空盘，分盘入库</span>
       </header>
       <div class="layout">
         <div id="editor-col"></div>
         <div>
           <div id="board-col"></div>
           <div id="guidance-col" style="margin-top:16px"></div>
+          <div id="archive-col" style="margin-top:16px"></div>
         </div>
       </div>
       <div id="toast" style="position:fixed;top:18px;left:50%;transform:translateX(-50%);z-index:99;display:flex;flex-direction:column;gap:8px;align-items:center"></div>
-      <p class="footer-note">数据自动保存在浏览器 localStorage · 记号以空格/逗号/顿号分隔 · 两端须有共同记号才可接</p>
+      <p class="footer-note">数据自动保存在浏览器 localStorage · 记号以空格/逗号/顿号分隔 · 两端须有共同记号才可接 · 长度与容量为正整数厘米</p>
     `;
     this.editorRoot = document.getElementById('editor-col')!;
     this.boardRoot = document.getElementById('board-col')!;
     this.guidanceRoot = document.getElementById('guidance-col')!;
+    this.archiveRoot = document.getElementById('archive-col')!;
     this.toastRoot = document.getElementById('toast')!;
     this.renderAll();
   }
@@ -101,6 +105,7 @@ class App {
       this.onBoardSelect(id),
     );
     renderGuidance(this.guidanceRoot, this.state, this.ctx);
+    renderArchive(this.archiveRoot, this.state, this.ctx);
   }
 
   private onBoardSelect(payload: EndId | null): void {

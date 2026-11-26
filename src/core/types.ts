@@ -14,12 +14,33 @@ export interface Segment {
   headSide: Side;
   /** 允许的放映方向 */
   mode: ProjectionMode;
+  /** 本段长度（厘米，正整数） */
+  length: number;
 }
 
 /** 已核定接缝：两个不同胶片段上的端 */
 export interface ApprovedJoin {
   a: EndId;
   b: EndId;
+  /** 分盘入库时是否允许在此接缝处拆开 */
+  breakable: boolean;
+}
+
+/** 一只空盘（待用的片盘） */
+export interface Reel {
+  /** 盘编号 */
+  id: string;
+  /** 容量（厘米，正整数） */
+  capacity: number;
+}
+
+/** 一条已装登记：盘号 + 段序 + 物理朝向（按卷首到卷尾顺序） */
+export interface LoadedReel {
+  reelId: string;
+  /** 登记时的容量快照（厘米，展示用） */
+  capacity: number;
+  /** 装到该盘上的片段（含摆放朝向） */
+  placements: Placement[];
 }
 
 /** 全局状态 */
@@ -30,7 +51,14 @@ export interface FilmState {
   /** 全卷卷尾所在端 */
   reelTail: EndId | null;
   joins: ApprovedJoin[];
+  /** 空盘（最多 8 只；已装用掉的盘不在其中，不能再次领用） */
+  reels: Reel[];
+  /** 已装登记（从卷首逐盘） */
+  loaded: LoadedReel[];
 }
+
+/** 空盘数量上限 */
+export const MAX_REELS = 8;
 
 /** 端标识：段序号-物理端，如 "3-L" */
 export type EndId = string;

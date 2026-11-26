@@ -35,6 +35,7 @@ export function renderBoard(
     '<span class="badge joined">已核定</span>',
     '<span class="badge break">待接断口</span>',
     '<span class="badge candidate">可对接端</span>',
+    '<span class="legend-note">虚线接缝 = 允许拆开（分盘点）</span>',
   ].join('');
   panel.appendChild(legend);
 
@@ -136,6 +137,7 @@ export function renderBoard(
       );
       path.setAttribute('stroke', 'var(--green)');
       path.setAttribute('stroke-width', '2.5');
+      if (j.breakable) path.setAttribute('stroke-dasharray', '7 5');
       path.setAttribute('fill', 'none');
       svg.appendChild(path);
     }

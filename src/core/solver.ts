@@ -365,7 +365,7 @@ export function firstBreakCandidates(
       // 关键：加入这条试拼接缝后，整卷仍须有解
       const trial: FilmState = {
         ...state,
-        joins: [...state.joins, { a: walk.openEnd, b: upId }],
+        joins: [...state.joins, { a: walk.openEnd, b: upId, breakable: false }],
       };
       if (isSolvable(trial)) candidates.push({ end: upId, viaMarks: via });
     }

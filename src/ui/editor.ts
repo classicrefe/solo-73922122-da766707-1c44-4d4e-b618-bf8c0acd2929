@@ -125,6 +125,24 @@ function renderSegCard(
     );
   opts.appendChild(modeSel);
 
+  opts.appendChild(textSpan('长度(cm)：'));
+  const lenInput = document.createElement('input');
+  lenInput.type = 'number';
+  lenInput.className = 'seg-len';
+  lenInput.min = '1';
+  lenInput.step = '1';
+  lenInput.value = String(seg.length);
+  lenInput.onchange = () => {
+    const v = Number(lenInput.value);
+    if (!Number.isInteger(v) || v <= 0) {
+      ctx.notify('段长度须为正整数（厘米）。');
+      ctx.update(state); // 触发重绘，还原输入
+      return;
+    }
+    ctx.update(updateSegment(state, seg.id, { length: v }));
+  };
+  opts.appendChild(lenInput);
+
   const markPreview = document.createElement('span');
   markPreview.style.color = 'var(--muted)';
   const ml = parseMarks(seg.marksL);
